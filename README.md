@@ -80,4 +80,6 @@ Después de cambiar `.env`, detén el servidor y vuelve a abrirlo.
 En el plan gratuito, Google puede usar lo que se envía para mejorar sus modelos. **No escribas datos reales de niños ni de familias.** Es un prototipo académico; los canales de ayuda todavía deben ser validados por el Observatorio.
 
 ## Más información
+Intención del proyecto: [intent.md](intent.md). Especificación y cumplimiento: [spec.md](spec.md). Método de desarrollo: [idsd.md](idsd.md).
+
 Arquitectura, carga de documentos, evaluación y pendientes: [entrega_final/rag_app/README.md](entrega_final/rag_app/README.md).

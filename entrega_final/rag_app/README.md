@@ -46,7 +46,7 @@ Un rojo mal clasificado devuelve código de salida 1 (bloqueante, RNF-09). Ajust
 | `app.py` | API (streaming SSE, límite de consultas) y servidor de la interfaz compilada (`web/`). |
 
 ## Qué está implementado y qué queda pendiente
-Implementado: Capa 0 y Capa 1 completas; de la 2: tarjetas de pasos, citas, vigencia, temas sugeridos, calificación, Escuchar/Dictar; de la 3: Puente a la dupla sin cuenta (HU-12, HU-15); HU-20 (nada se guarda); perfil de etapa solo por API (`perfil` en `/api/chat`).
+Implementado: Capa 0 (con SQLite en vez de pgvector) y Capa 1 salvo HTTPS (RNF-10); de la 2: tarjetas de pasos, citas, vigencia, temas sugeridos, calificación, Escuchar/Dictar; de la 3: Puente a la dupla sin cuenta (HU-12, HU-15); HU-20 (nada se guarda); perfil de etapa solo por API (`perfil` en `/api/chat`).
 
 Pendiente (documentado según la hoja de ruta): cuentas e invitaciones (HU-21 a 26, 42 a 45), línea de tiempo (HU-29/30), backoffice (HU-36 a 41, 46 a 48), panel de brechas (los datos ya se guardan en la tabla `brechas`), canales por zona y urgencias cercanas (HU-10 zona, HU-54), reranker, OCR automático, TLS/2FA.
 
