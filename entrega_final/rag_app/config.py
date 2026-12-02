@@ -20,8 +20,8 @@ GOLDEN_CSV = BASE.parent / "04_documentacion_equipos" / "golden_set.csv"
 
 TOP_K = int(os.getenv("TOP_K", "5"))
 CANDIDATOS = int(os.getenv("CANDIDATOS", "20"))
-# Umbral sobre similitud coseno del mejor fragmento. Calibrar con evaluate.py.
-UMBRAL_SIMILITUD = float(os.getenv("UMBRAL_SIMILITUD", "0.55"))
+# Similitud coseno mínima de los fragmentos que llegan al generador.
+UMBRAL_SIMILITUD = float(os.getenv("UMBRAL_SIMILITUD", "0.65"))
 CHUNK_PALABRAS = int(os.getenv("CHUNK_PALABRAS", "350"))   # ~500 tokens
 CHUNK_SOLAPE = int(os.getenv("CHUNK_SOLAPE", "50"))
 MAX_TOKENS_SALIDA = int(os.getenv("MAX_TOKENS_SALIDA", "700"))

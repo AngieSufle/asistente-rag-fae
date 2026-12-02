@@ -48,7 +48,7 @@ Deja las demás líneas como están.
 ```powershell
 python ingest.py
 ```
-Este paso crea la base de datos local con los documentos de `data/corpus`. Con el plan gratuito demora varios minutos, porque el programa hace pausas para no pasar el límite de uso. No lo cierres.
+Este paso crea el índice de `data/corpus`. Si ya tienes una copia limpia y verificada del índice de esta entrega, instálala como `data/rag.db` y abre el asistente directamente. El índice completo tiene **16 documentos y 332 fragmentos** con `gemini-embedding-001` de 768 dimensiones.
 
 ## 4. Abrir el asistente
 ```powershell
@@ -56,7 +56,7 @@ python -m uvicorn app:app --port 8000
 ```
 Abre <http://localhost:8000>. Para detenerlo, presiona `Ctrl + C`.
 
-Para revisar la conexión, abre <http://localhost:8000/api/estado>: debe mostrar `"api_key": true` y una cantidad de `fragmentos` mayor que 0. Esto confirma que hay una clave escrita; si es válida se comprueba al hacer una pregunta.
+Para revisar la copia completa, abre <http://localhost:8000/api/estado> y comprueba `documentos: 16`, `fragmentos: 332` y `api_key: true`. Una pregunta con cita comprueba además la conexión con Gemini.
 
 ### Preguntas de ejemplo
 - ¿Cuánto dura el acogimiento familiar?
@@ -76,8 +76,18 @@ Para revisar la conexión, abre <http://localhost:8000/api/estado>: debe mostrar
 
 Después de cambiar `.env`, detén el servidor y vuelve a abrirlo.
 
-## Aviso sobre los datos
-En el plan gratuito, Google puede usar lo que se envía para mejorar sus modelos. **No escribas datos reales de niños ni de familias.** Es un prototipo académico; los canales de ayuda todavía deben ser validados por el Observatorio.
+## Privacidad y canales de ayuda
+
+Las nuevas brechas guardan categoría y motivo predefinidos. El feedback guarda el voto y, opcionalmente, categoría y motivo predefinidos. La interfaz abre mientras carga los canales y muestra su indisponibilidad si la solicitud falla o supera cinco segundos. «Llamar» se habilita únicamente en contactos validados con un número utilizable.
+
+En el plan gratuito, Google puede usar lo que se envía para mejorar sus modelos. **Usa solo preguntas ficticias.** En Render, configura `GEMINI_API_KEY` en Environment y proporciona un índice limpio con las tablas `feedback` y `brechas` vacías.
+
+## Evidencia de entrega
+
+- **29/29 pruebas** sin Gemini. FastAPI sirve el frontend compilado de la versión candidata.
+- **14/15** en recuperación por categoría con corpus en la corrida anterior. Para recuperación por fuente esperada, la única anotación confirmada es V15.
+- La corrida integrada intentó **9/59** casos (51 originales y 8 propuestas previstas) y se detuvo ante HTTP 429. Los nueve casos intentados entregaron respuesta final, dos con respaldo de reglas en el semáforo. La recuperación por categoría obtuvo **7/7** en el subconjunto con corpus y las respuestas sustantivas incluyeron cita existente en **9/9**. V15 y las pruebas de abstención quedaron pendientes.
+- La primera ingesta se detuvo en **244 fragmentos**. El índice completo recuperado y verificado contiene **16 documentos y 332 fragmentos** y se reutilizó para evaluar.
 
 ## Más información
 Intención del proyecto: [intent.md](intent.md). Especificación y cumplimiento: [spec.md](spec.md). Método de desarrollo: [idsd.md](idsd.md).

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { classify, SCENARIOS } from '../data/content'
+import { classify, SCENARIOS, SOURCES, type Channel } from '../data/content'
 import type { Role } from '../data/admin'
-import { RateLimitError, registerSource, sendFeedback, streamChat, type ApiMsg } from '../live/api'
+import { loadChannels, RateLimitError, registerSource, sendFeedback, streamChat, type ApiMsg, type FeedbackMotivo } from '../live/api'
 
 export type Area = 'open' | 'family' | 'admin'
 
@@ -99,10 +99,11 @@ type Ctx = ProtoState & {
   embedded: boolean
   /** true = conectado al backend RAG real; false = prototipo con escenarios simulados */
   live: boolean
+  liveChannels: Channel[] | null
   /** Conversación en el formato de la API (para el Puente a la dupla). */
   history: () => ApiMsg[]
   /** Envía la calificación de una respuesta (solo modo live). */
-  feedback: (msgId: string, util: boolean, motivo?: string) => void
+  feedback: (msgId: string, util: boolean, motivo?: FeedbackMotivo) => void
 }
 
 const ProtoCtx = createContext<Ctx | null>(null)
@@ -123,6 +124,25 @@ const toApi = (messages: Msg[]): ApiMsg[] =>
 
 export function ProtoProvider({ initial, children, embedded = false, live = false, onNavigate, onReady }: { initial?: Partial<ProtoState>; children: ReactNode; embedded?: boolean; live?: boolean; onNavigate?: (s: ProtoState) => void; onReady?: (api: ProtoApi) => void }) {
   const [state, setState] = useState<ProtoState>(() => ({ ...DEFAULT_STATE, ...initial }))
+  const [liveChannels, setLiveChannels] = useState<Channel[] | null>(null)
+
+  useEffect(() => {
+    if (!live) return
+    let active = true
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 5000)
+    loadChannels(controller.signal)
+      .catch(() => [])
+      .then((channels) => {
+        if (active) setLiveChannels(channels)
+      })
+      .finally(() => window.clearTimeout(timeout))
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [live])
   const stateRef = useRef(state)
   stateRef.current = state
   const timers = useRef<number[]>([])
@@ -218,12 +238,11 @@ export function ProtoProvider({ initial, children, embedded = false, live = fals
 
   const history = useCallback(() => toApi(stateRef.current.messages), [])
   const feedback = useCallback(
-    (msgId: string, util: boolean, motivo?: string) => {
+    (msgId: string, util: boolean, motivo?: FeedbackMotivo) => {
       if (!live) return
-      const ms = stateRef.current.messages
-      const i = ms.findIndex((m) => m.id === msgId)
-      const pregunta = ms.slice(0, i).reverse().find((m) => m.role === 'user')?.text
-      sendFeedback({ util, motivo, pregunta, nivel: ms[i]?.live?.level })
+      const msg = stateRef.current.messages.find((m) => m.id === msgId)
+      const fuente = msg?.live?.cites.find((key) => SOURCES[key])
+      sendFeedback({ util, motivo, categoria: fuente ? SOURCES[fuente].cat : undefined })
     },
     [live],
   )
@@ -233,6 +252,7 @@ export function ProtoProvider({ initial, children, embedded = false, live = fals
       ...state,
       embedded,
       live,
+      liveChannels,
       history,
       feedback,
       set,
@@ -247,7 +267,7 @@ export function ProtoProvider({ initial, children, embedded = false, live = fals
         setState((s) => ({ ...s, messages: [], pending: false, overlay: null }))
       },
     }),
-    [state, embedded, live, history, feedback, set, notify, ask],
+    [state, embedded, live, liveChannels, history, feedback, set, notify, ask],
   )
 
   return <ProtoCtx.Provider value={value}>{children}</ProtoCtx.Provider>

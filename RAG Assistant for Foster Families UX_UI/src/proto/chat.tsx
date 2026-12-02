@@ -48,6 +48,8 @@ export function GlossaryTerm({ term, children }: { term: keyof typeof GLOSSARY |
 /* ---------- Canales ---------- */
 export function ChannelRow({ c, big }: { c: Channel; big?: boolean }) {
   const { notify, live } = useProto()
+  const phone = c.phone?.replace(/[^\d*+]/g, '') ?? ''
+  const canCall = c.validated === true && /^[+*]?\d+$/.test(phone)
   return (
     <li className={cx('flex items-center gap-3 rounded-2xl border bg-surface p-3', c.level === 'vital' ? 'border-alert-line' : 'border-sand-200')}>
       <div className={cx('flex size-11 shrink-0 items-center justify-center rounded-full', c.level === 'vital' ? 'bg-alert-soft text-alert' : 'bg-sand-100 text-ink-soft')}>
@@ -68,8 +70,12 @@ export function ChannelRow({ c, big }: { c: Channel; big?: boolean }) {
         variant={c.level === 'vital' ? 'help' : 'secondary'}
         size={big ? 'lg' : 'md'}
         icon={<Phone className="size-4" aria-hidden />}
-        disabled={!c.validated && !live}
-        onClick={() => (live && c.phone ? (window.location.href = `tel:${c.phone.replace(/[^\d*+]/g, '')}`) : notify(`Llamada simulada a ${c.phone}. En la versión real se abre el marcador del teléfono.`))}
+        disabled={!canCall}
+        onClick={() => {
+          if (!canCall) return
+          if (live) window.location.href = `tel:${phone}`
+          else notify(`Llamada simulada a ${c.phone}. En la versión real se abre el marcador del teléfono.`)
+        }}
         aria-label={`Llamar a ${c.name} ${c.phone ?? ''}`}
       >
         Llamar
@@ -79,9 +85,14 @@ export function ChannelRow({ c, big }: { c: Channel; big?: boolean }) {
 }
 
 export function NationalChannels({ big }: { big?: boolean }) {
+  const { live, liveChannels } = useProto()
+  const channels = live ? liveChannels : NATIONAL_CHANNELS
+  if (!channels?.length) {
+    return <p role="status" className="text-sm text-ink-soft">{channels === null ? 'Cargando canales de ayuda…' : 'Los canales de ayuda no están disponibles en este momento.'}</p>
+  }
   return (
     <ul className="flex flex-col gap-2">
-      {NATIONAL_CHANNELS.map((c) => (
+      {channels.map((c) => (
         <ChannelRow key={c.id} c={c} big={big} />
       ))}
     </ul>

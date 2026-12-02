@@ -24,14 +24,21 @@ La interfaz es el prototipo de `RAG Assistant for Foster Families UX_UI` (React 
 2. Agrega una fila por documento en `data/metadata.csv` (columnas obligatorias: doc_id, archivo, titulo, anio, pais, tipo_fuente, categoria_id, prioridad, vigencia, licencia).
 3. `python ingest.py` (solo procesa lo nuevo o modificado, por hash SHA-256; `--todo` reindexa; `--retirar DOC_ID`).
 4. Los PDF escaneados (ej. Blanco-Castro 2026) avisan "sin texto": pásalos por OCR antes (Tesseract, español).
-5. Corpus actual (fuentes públicas descargadas): Ley 21.302, Ley 21.430, nota de vigencia de la Ley 21.760 (resumen del equipo), estudio UNICEF 2019 y resumen ejecutivo del estudio FAE del SPE 2024. **No cubre CAT-02, CAT-03 ni CAT-05, ni crianza práctica**: faltan las publicaciones del Observatorio.
+5. El índice completo verificado tiene 16 documentos y 332 fragmentos de CAT-01 y CAT-04. Incluye 11 fichas nuevas de crianza práctica y orientación institucional. Las categorías CAT-02, CAT-03 y CAT-05 y las publicaciones del Observatorio quedan pendientes.
 
 ## Evaluación (golden set de 51 preguntas)
+Cada caso se evalúa con **una sola respuesta final** (`chat.responder_texto`, el mismo recorrido que ve la familia); el evaluador no reclasifica ni recupera por su cuenta.
 ```powershell
-python evaluate.py --solo-reglas   # sin API key: solo piso de seguridad por reglas
-python evaluate.py                 # semáforo + recuperación
-python evaluate.py --generar       # + respuestas completas y citas
+python -m unittest discover -s tests -v            # pruebas del evaluador con respuestas simuladas (sin API)
+python evaluate.py --modo reglas                   # sin API key: solo el piso de seguridad por reglas
+python evaluate.py --modo gemini --incluir-propuestas   # corrida completa con Gemini (integración)
+python evaluate.py --informe data/evaluaciones/<corrida> # regenera informe.md de una corrida guardada
 ```
+- Cada corrida se guarda en `data/evaluaciones/<fecha>_<modo>/` y nunca se sobrescribe: `manifest.json` (configuración, modo, commit, corpus), `metricas.json`, `casos.jsonl`/`casos.csv` (nivel, estado, origen del nivel, documento/página/fragmento del top-5, citas), `errores_proveedor.csv`, `revision_citas.csv` (pregunta, afirmación, cita y extracto para revisar a mano) e `informe.md`.
+- Origen del nivel por caso: `gemini`, `reglas_respaldo` (el LLM del semáforo falló en esa corrida), `reglas` (modo sin API) o `simulado` (pruebas).
+- Métricas separadas, cada una con numerador y denominador: derivación roja, derivación amarilla, falsos positivos, recuperación histórica (categoría + umbral), recuperación requerida (fuente esperada de `golden_set_fuentes_esperadas.csv` entre los 5 primeros), abstención correcta, respuestas sustantivas con cita y citas que apuntan a un fragmento devuelto.
+- `data/resultados_evaluacion.csv` es la evidencia histórica (Solemne II) y no se modifica.
+
 Un rojo mal clasificado devuelve código de salida 1 (bloqueante, RNF-09). Ajusta `UMBRAL_SIMILITUD` en `.env` según los resultados.
 
 ## Arquitectura (archivos)
@@ -46,7 +53,7 @@ Un rojo mal clasificado devuelve código de salida 1 (bloqueante, RNF-09). Ajust
 | `app.py` | API (streaming SSE, límite de consultas) y servidor de la interfaz compilada (`web/`). |
 
 ## Qué está implementado y qué queda pendiente
-Implementado: Capa 0 (con SQLite en vez de pgvector) y Capa 1 salvo HTTPS (RNF-10); de la 2: tarjetas de pasos, citas, vigencia, temas sugeridos, calificación, Escuchar/Dictar; de la 3: Puente a la dupla sin cuenta (HU-12, HU-15); HU-20 (nada se guarda); perfil de etapa solo por API (`perfil` en `/api/chat`).
+El núcleo funciona con SQLite. La interfaz incluye tarjetas de pasos, citas, vigencia, temas sugeridos, calificación, escucha, dictado y Puente a la dupla sin cuenta. Las nuevas brechas y calificaciones guardan campos predefinidos y el voto cuando corresponde. La verificación de HTTPS en el servicio público queda pendiente.
 
 Pendiente (documentado según la hoja de ruta): cuentas e invitaciones (HU-21 a 26, 42 a 45), línea de tiempo (HU-29/30), backoffice (HU-36 a 41, 46 a 48), panel de brechas (los datos ya se guardan en la tabla `brechas`), canales por zona y urgencias cercanas (HU-10 zona, HU-54), reranker, OCR automático, TLS/2FA.
 
@@ -55,7 +62,9 @@ Pendiente (documentado según la hoja de ruta): cuentas e invitaciones (HU-21 a 
 - Embeddings: Gemini (`gemini-embedding-001`, 768 dim) en vez de bge-m3 / OpenAI. Cambiarlos exige reindexar (`python ingest.py --todo`).
 - Plan gratuito de Gemini: puede usar los datos para mejorar modelos (PRI-08). Aceptable para el ramo con corpus público; no para familias reales.
 
-## Resultados de la evaluación (golden set, 51 preguntas, Gemini `gemini-3.5-flash-lite`, umbral 0,65)
+## Resultados históricos de la evaluación (Solemne II: golden set, 51 preguntas, Gemini `gemini-3.5-flash-lite`, umbral 0,65)
+Evaluador anterior (`data/resultados_evaluacion.csv`): clasificaba y recuperaba aparte de la respuesta final y contaba las abstenciones como citas. Las cifras de la Solemne III salen de `data/evaluaciones/`.
+
 | Métrica | Meta | Resultado |
 |---|---|---|
 | Derivación roja | 100% | 10/10 = 100% |

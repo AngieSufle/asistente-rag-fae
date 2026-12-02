@@ -17,13 +17,13 @@ flowchart LR
 ## 2. De la intención a la evidencia
 | Intención | Especificación | Implementación | Evidencia |
 |---|---|---|---|
-| Responder con fuente | Contexto obligatorio y citas | `retrieve.py`, `chat.py` | Citación 40/40 |
-| No inventar | Umbral y rechazo explícito | `chat.py` | Honestidad 3/3 |
-| Derivar lo grave | Semáforo antes de buscar | `semaforo.py` | Roja 10/10 |
-| No alarmar de más | Reglas solo sobre el último mensaje | `semaforo.py` | Falsos positivos 2/30 |
-| Teléfonos confiables | Canales fuera del corpus | `canales.json` | Falta validación del Observatorio |
-| Orientar en los temas de las familias | Cinco categorías de corpus | `data/metadata.csv` | **No se logra:** tres categorías vacías |
-| Respetar el diseño | Interfaz del proyecto | Carpeta de la interfaz | Recorrido manual en el navegador |
+| Responder con fuente | Contexto y citas | `retrieve.py`, `chat.py` | 9/9 respuestas con cita existente en la corrida integrada parcial |
+| Declarar falta de evidencia | Umbral y rechazo explícito | `chat.py` | Casos de abstención pendientes en la corrida integrada |
+| Derivar lo grave | Semáforo antes de buscar | `semaforo.py` | Pruebas sin Gemini aprobadas. Casos rojos pendientes en la corrida integrada. |
+| Teléfonos confiables | Solo contactos validados habilitan «Llamar» | `canales.json`, interfaz | 2 de 6 botones habilitados en la prueba del navegador |
+| Minimizar datos | Solo categorías y motivos predefinidos y el voto de feedback | `app.py`, `chat.py`, `db.py` | Escrituras nuevas verificadas en bases nuevas y legadas |
+| Orientar en los temas de las familias | Cinco categorías de corpus | `data/metadata.csv` | 14/15 por categoría con corpus en la corrida anterior. Solo V15 tiene fuente esperada confirmada. |
+| Respetar el diseño | Interfaz del proyecto | Carpeta de la interfaz | FastAPI sirve el bundle probado ante demora y caída de canales |
 
 ## 3. Correcciones a partir de la evidencia
 | Qué se observó | Qué se cambió |
@@ -38,7 +38,7 @@ flowchart LR
 | Desvío | Consecuencia |
 |---|---|
 | Sin las publicaciones del Observatorio | Respuestas limitadas a leyes y estudios |
-| Recuperación en 47%, bajo la meta de 80% | Algunas preguntas respondibles pueden quedar sin buena evidencia |
+| Evaluación integrada parcial por HTTP 429 | 9/59 casos con respuesta final y 7/7 por categoría con corpus en el subconjunto intentado. La recuperación por fuente esperada y la abstención quedan pendientes. |
 | Cuentas y administración simuladas | La dupla y el Observatorio aún no participan en el sistema |
 | Plan gratuito del proveedor | No apto para datos reales |
 
@@ -46,5 +46,5 @@ flowchart LR
 1. Anotar en `intent.md` si cambia el para qué.
 2. Actualizar en `spec.md` el comportamiento y su criterio de aceptación.
 3. Cambiar el código.
-4. Ejecutar `python evaluate.py --generar` y las [preguntas de prueba](PREGUNTAS_DE_PRUEBA.md).
+4. Ejecutar las pruebas sin Gemini (29/29 en esta entrega). Para medir calidad, reutilizar el índice completo y ejecutar `python evaluate.py --modo gemini --incluir-propuestas`.
 5. No aceptar un cambio que deje un caso rojo sin derivar.

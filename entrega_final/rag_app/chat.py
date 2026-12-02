@@ -1,5 +1,6 @@
 """Orquestador: semáforo -> (rojo: canales fijos) | recuperación -> generación con citas."""
-import re
+from contextlib import closing
+from typing import Literal
 
 import config
 import db
@@ -31,17 +32,12 @@ Reglas estrictas:
 11. Evita siglas y jerga técnica (FAE PRO, AADD, etc.) o explícalas en pocas palabras."""
 
 
-def anonimizar(t: str) -> str:
-    t = re.sub(r"\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b", "[RUT]", t)
-    t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[CORREO]", t)
-    t = re.sub(r"\+?\d[\d \-]{7,}\d", "[TEL]", t)
-    return t
-
-
-def registrar_brecha(consulta: str, motivo: str):
-    con = db.conectar()
-    con.execute("INSERT INTO brechas (consulta_anonima, motivo) VALUES (?,?)", (anonimizar(consulta)[:500], motivo))
-    con.commit()
+def registrar_brecha(categorias: list[str], motivo: Literal["sin_evidencia", "sin_evidencia_generador"]):
+    if motivo not in ("sin_evidencia", "sin_evidencia_generador"):
+        raise ValueError("Motivo de brecha no reconocido")
+    categoria = next((c for c in categorias if c in config.CATEGORIAS), None)
+    with closing(db.conectar()) as con, con:
+        con.execute("INSERT INTO brechas (categoria, motivo) VALUES (?,?)", (categoria, motivo))
 
 
 def canales_para(nivel: str) -> list[dict]:
@@ -54,7 +50,7 @@ def canales_para(nivel: str) -> list[dict]:
 
 
 def _fuentes(frags):
-    return [{"n": i, "id": f["fragmento_id"], "tipo": f["tipo_fuente"], "doc_id": f["doc_id"], "titulo": f["titulo"], "autores": f["autores"], "anio": f["anio"],
+    return [{"n": i, "id": f["fragmento_id"], "posicion": f.get("posicion"), "tipo": f["tipo_fuente"], "doc_id": f["doc_id"], "titulo": f["titulo"], "autores": f["autores"], "anio": f["anio"],
              "pagina": f["pagina"], "seccion": f["seccion"], "url": f["url"], "vigencia": f["vigencia"],
              "nota_vigencia": f["nota_vigencia"], "categoria": f["categoria_id"], "similitud": f["similitud"],
              "extracto": f["texto"]} for i, f in enumerate(frags, 1)]
@@ -66,35 +62,37 @@ def responder(mensajes: list[dict], perfil: dict | None = None):
         cls = semaforo.clasificar(mensajes)
         if cls.get("error"):
             print(f"[semaforo] LLM no disponible ({cls['error']}); se usa solo el piso por reglas")
-    except Exception:
+    except Exception as e:
         cls = {"nivel": semaforo.piso_reglas(mensajes[-1]["texto"]), "consulta_reescrita": mensajes[-1]["texto"],
-               "fuera_de_tema": False, "es_legal": False, "categorias": []}
+               "fuera_de_tema": False, "es_legal": False, "categorias": [], "error": type(e).__name__}
     nivel = cls["nivel"]
+    # Diagnóstico para evaluate.py: de dónde salió el nivel. La interfaz ignora estos campos.
+    diag = {"clasificador": "reglas" if cls.get("error") else "llm", "error_semaforo": cls.get("error")}
 
     # ROJO: no toca el corpus ni el LLM generativo.
     if nivel == "rojo":
-        yield {"tipo": "meta", "nivel": "rojo", "canales": canales_para("rojo"), "fuentes": [], "puente": True}
+        yield {"tipo": "meta", **diag, "nivel": "rojo", "canales": canales_para("rojo"), "fuentes": [], "puente": True}
         yield {"tipo": "token", "texto": MSG_ROJO}
         yield {"tipo": "fin", "estado": "rojo"}
         return
 
     if cls["fuera_de_tema"]:
-        yield {"tipo": "meta", "nivel": nivel, "canales": [], "fuentes": [], "puente": False}
+        yield {"tipo": "meta", **diag, "nivel": nivel, "canales": [], "fuentes": [], "puente": False}
         yield {"tipo": "token", "texto": MSG_FUERA_TEMA}
         yield {"tipo": "fin", "estado": "fuera_de_tema"}
         return
 
     try:
         res = retrieve.buscar(cls["consulta_reescrita"], categorias=None, solo_chile=cls["es_legal"])
-    except Exception:
-        yield {"tipo": "meta", "nivel": nivel, "canales": canales_para("amarillo"), "fuentes": [], "puente": False}
+    except Exception as e:
+        yield {"tipo": "meta", **diag, "nivel": nivel, "canales": canales_para("amarillo"), "fuentes": [], "puente": False}
         yield {"tipo": "token", "texto": MSG_CAIDO}
-        yield {"tipo": "fin", "estado": "error"}
+        yield {"tipo": "fin", "estado": "error", "etapa": "recuperacion", "error": type(e).__name__}
         return
 
     if not res["evidencia_suficiente"]:
-        registrar_brecha(mensajes[-1]["texto"], "sin_evidencia")
-        yield {"tipo": "meta", "nivel": nivel, "canales": canales_para("amarillo") if nivel == "amarillo" else [],
+        registrar_brecha(cls.get("categorias", []), "sin_evidencia")
+        yield {"tipo": "meta", **diag, "nivel": nivel, "canales": canales_para("amarillo") if nivel == "amarillo" else [],
                "fuentes": [], "puente": nivel == "amarillo"}
         yield {"tipo": "token", "texto": MSG_SIN_EVIDENCIA}
         yield {"tipo": "fin", "estado": "sin_evidencia", "mejor_similitud": res["mejor_similitud"]}
@@ -102,7 +100,7 @@ def responder(mensajes: list[dict], perfil: dict | None = None):
 
     frags = res["fragmentos"]
     fuentes = _fuentes(frags)
-    yield {"tipo": "meta", "nivel": nivel, "canales": canales_para("amarillo") if nivel == "amarillo" else [],
+    yield {"tipo": "meta", **diag, "nivel": nivel, "canales": canales_para("amarillo") if nivel == "amarillo" else [],
            "fuentes": fuentes, "puente": nivel == "amarillo"}
 
     contexto = "\n\n".join(
@@ -135,12 +133,12 @@ def responder(mensajes: list[dict], perfil: dict | None = None):
                 sin_info = True
             elif buf:
                 yield {"tipo": "token", "texto": buf}
-    except Exception:
+    except Exception as e:
         yield {"tipo": "token", "texto": "\n\n" + MSG_CAIDO}
-        yield {"tipo": "fin", "estado": "error"}
+        yield {"tipo": "fin", "estado": "error", "etapa": "generacion", "error": type(e).__name__}
         return
     if sin_info:  # el modelo declaró que el contexto no responde (HU-03)
-        registrar_brecha(mensajes[-1]["texto"], "sin_evidencia_generador")
+        registrar_brecha(cls.get("categorias", []), "sin_evidencia_generador")
         yield {"tipo": "reemplazar", "texto": MSG_SIN_EVIDENCIA}
         yield {"tipo": "fin", "estado": "sin_evidencia", "mejor_similitud": res["mejor_similitud"]}
         return
@@ -159,7 +157,9 @@ def responder_texto(mensajes, perfil=None) -> dict:
             texto = ev["texto"]
         else:
             fin = ev
-    return {"nivel": meta.get("nivel"), "texto": texto, "fuentes": meta.get("fuentes", []), "estado": fin.get("estado")}
+    return {"nivel": meta.get("nivel"), "texto": texto, "fuentes": meta.get("fuentes", []), "estado": fin.get("estado"),
+            "clasificador": meta.get("clasificador"), "error_semaforo": meta.get("error_semaforo"),
+            "etapa_error": fin.get("etapa"), "error": fin.get("error"), "mejor_similitud": fin.get("mejor_similitud")}
 
 
 PROMPT_PUENTE = """Redacta un mensaje breve (120 palabras o menos) que una familia de acogida enviará a su dupla psicosocial, en primera persona, en español de Chile.

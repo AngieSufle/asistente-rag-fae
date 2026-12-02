@@ -19,11 +19,11 @@ CREATE TABLE IF NOT EXISTS fragmentos (
 CREATE INDEX IF NOT EXISTS ix_frag_doc ON fragmentos(doc_id);
 CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT DEFAULT CURRENT_TIMESTAMP,
-    util INTEGER NOT NULL, motivo TEXT, pregunta_anonima TEXT, nivel TEXT
+    util INTEGER NOT NULL, motivo TEXT, categoria TEXT
 );
 CREATE TABLE IF NOT EXISTS brechas (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT DEFAULT CURRENT_TIMESTAMP,
-    consulta_anonima TEXT, motivo TEXT
+    categoria TEXT, motivo TEXT
 );
 """
 
@@ -33,4 +33,19 @@ def conectar() -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(SCHEMA)
+    migrar_categorias(con)
     return con
+
+
+def migrar_categorias(con: sqlite3.Connection):
+    tablas = ("feedback", "brechas")
+
+    def falta_categoria(tabla):
+        return all(columna["name"] != "categoria" for columna in con.execute(f"PRAGMA table_info({tabla})"))
+
+    if any(falta_categoria(tabla) for tabla in tablas):
+        with con:
+            con.execute("BEGIN IMMEDIATE")
+            for tabla in tablas:
+                if falta_categoria(tabla):
+                    con.execute(f"ALTER TABLE {tabla} ADD COLUMN categoria TEXT")

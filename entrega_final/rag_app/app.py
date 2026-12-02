@@ -2,11 +2,13 @@
 import json
 import time
 from collections import defaultdict, deque
+from contextlib import closing
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 import chat
 import config
@@ -39,9 +41,16 @@ class ChatIn(BaseModel):
 
 class FeedbackIn(BaseModel):
     util: bool
-    motivo: str | None = None
-    pregunta: str | None = None
-    nivel: str | None = None
+    motivo: Literal["No respondió mi duda", "Muy general", "Difícil de entender",
+                    "Información incompleta", "Otro motivo"] | None = None
+    categoria: str | None = None
+
+    @field_validator("categoria")
+    @classmethod
+    def categoria_predefinida(cls, valor):
+        if valor is not None and valor not in config.CATEGORIAS:
+            raise ValueError("Categoría no reconocida")
+        return valor
 
 
 @app.post("/api/chat")
@@ -85,10 +94,9 @@ def api_puente(body: ChatIn, request: Request):
 
 @app.post("/api/feedback")
 def api_feedback(body: FeedbackIn):
-    con = db.conectar()
-    con.execute("INSERT INTO feedback (util, motivo, pregunta_anonima, nivel) VALUES (?,?,?,?)",
-                (int(body.util), (body.motivo or "")[:200], chat.anonimizar(body.pregunta or "")[:500], body.nivel))
-    con.commit()
+    with closing(db.conectar()) as con, con:
+        con.execute("INSERT INTO feedback (util, motivo, categoria) VALUES (?,?,?)",
+                    (int(body.util), body.motivo, body.categoria))
     return {"ok": True}
 
 
