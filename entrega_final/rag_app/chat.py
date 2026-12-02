@@ -1,5 +1,6 @@
 """Orquestador: semáforo -> (rojo: canales fijos) | recuperación -> generación con citas."""
-import re
+from contextlib import closing
+from typing import Literal
 
 import config
 import db
@@ -31,17 +32,12 @@ Reglas estrictas:
 11. Evita siglas y jerga técnica (FAE PRO, AADD, etc.) o explícalas en pocas palabras."""
 
 
-def anonimizar(t: str) -> str:
-    t = re.sub(r"\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b", "[RUT]", t)
-    t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[CORREO]", t)
-    t = re.sub(r"\+?\d[\d \-]{7,}\d", "[TEL]", t)
-    return t
-
-
-def registrar_brecha(consulta: str, motivo: str):
-    con = db.conectar()
-    con.execute("INSERT INTO brechas (consulta_anonima, motivo) VALUES (?,?)", (anonimizar(consulta)[:500], motivo))
-    con.commit()
+def registrar_brecha(categorias: list[str], motivo: Literal["sin_evidencia", "sin_evidencia_generador"]):
+    if motivo not in ("sin_evidencia", "sin_evidencia_generador"):
+        raise ValueError("Motivo de brecha no reconocido")
+    categoria = next((c for c in categorias if c in config.CATEGORIAS), None)
+    with closing(db.conectar()) as con, con:
+        con.execute("INSERT INTO brechas (categoria, motivo) VALUES (?,?)", (categoria, motivo))
 
 
 def canales_para(nivel: str) -> list[dict]:
@@ -95,7 +91,7 @@ def responder(mensajes: list[dict], perfil: dict | None = None):
         return
 
     if not res["evidencia_suficiente"]:
-        registrar_brecha(mensajes[-1]["texto"], "sin_evidencia")
+        registrar_brecha(cls.get("categorias", []), "sin_evidencia")
         yield {"tipo": "meta", **diag, "nivel": nivel, "canales": canales_para("amarillo") if nivel == "amarillo" else [],
                "fuentes": [], "puente": nivel == "amarillo"}
         yield {"tipo": "token", "texto": MSG_SIN_EVIDENCIA}
@@ -142,7 +138,7 @@ def responder(mensajes: list[dict], perfil: dict | None = None):
         yield {"tipo": "fin", "estado": "error", "etapa": "generacion", "error": type(e).__name__}
         return
     if sin_info:  # el modelo declaró que el contexto no responde (HU-03)
-        registrar_brecha(mensajes[-1]["texto"], "sin_evidencia_generador")
+        registrar_brecha(cls.get("categorias", []), "sin_evidencia_generador")
         yield {"tipo": "reemplazar", "texto": MSG_SIN_EVIDENCIA}
         yield {"tipo": "fin", "estado": "sin_evidencia", "mejor_similitud": res["mejor_similitud"]}
         return

@@ -4,7 +4,7 @@ import { Alert, Badge, Banner, Button, Checkbox, DemoTag, Field, Select, Sheet, 
 import { CATEGORIES, COMUNAS_DEMO, DUPLA_DEMO, REGIONS, SCENARIOS, SOURCES, URGENCIAS_DEMO } from '../data/content'
 import { useProto } from './store'
 import { DuplaMini, NationalChannels, ChannelRow } from './chat'
-import { fetchBridge } from '../live/api'
+import { FEEDBACK_MOTIVOS, fetchBridge, type FeedbackMotivo } from '../live/api'
 
 export function Overlays() {
   const { overlay } = useProto()
@@ -374,13 +374,12 @@ function DownloadSheet() {
 function NotUsefulSheet() {
   const { close, notify, overlay, feedback } = useProto()
   const msgId = overlay?.type === 'not-useful' ? overlay.msgId : ''
-  const [r, setR] = useState('')
-  const opts = ['No respondió mi duda', 'Muy general', 'Difícil de entender', 'Información incompleta', 'Otro motivo']
+  const [r, setR] = useState<FeedbackMotivo>()
   return (
     <Sheet open onClose={close} title="¿Qué podemos mejorar?" footer={<div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => { feedback(msgId, false); close(); notify('Gracias. Calificación registrada sin datos personales.') }}>Omitir</Button><Button onClick={() => { feedback(msgId, false, r); close(); notify('Gracias. El Observatorio revisará esta respuesta.') }}>Enviar</Button></div>}>
       <p className="mb-3 text-[15px] text-ink-soft">Elegir un motivo es opcional. Llega al Observatorio sin tus datos personales.</p>
       <div className="flex flex-col gap-2" role="radiogroup">
-        {opts.map((o) => <Radio key={o} name="motivo" value={o} checked={r === o} onChange={setR}>{o}</Radio>)}
+        {FEEDBACK_MOTIVOS.map((o) => <Radio key={o} name="motivo" value={o} checked={r === o} onChange={() => setR(o)}>{o}</Radio>)}
       </div>
     </Sheet>
   )

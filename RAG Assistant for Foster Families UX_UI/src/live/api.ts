@@ -1,5 +1,5 @@
 // Conexión del prototipo con el backend RAG (FastAPI). Solo se usa en modo "live".
-import { NATIONAL_CHANNELS, SOURCES, type CatId, type Channel, type Source, type Vigencia } from '../data/content'
+import { SOURCES, type CatId, type Channel, type Source, type Vigencia } from '../data/content'
 
 export type ApiSource = {
   n: number
@@ -64,17 +64,22 @@ export async function fetchBridge(mensajes: ApiMsg[]): Promise<string> {
   return (await r.json()).borrador as string
 }
 
-export function sendFeedback(p: { util: boolean; motivo?: string; pregunta?: string; nivel?: string }) {
-  return fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).catch(() => {})
+export const FEEDBACK_MOTIVOS = ['No respondió mi duda', 'Muy general', 'Difícil de entender', 'Información incompleta', 'Otro motivo'] as const
+export type FeedbackMotivo = (typeof FEEDBACK_MOTIVOS)[number]
+
+export function sendFeedback({ util, motivo, categoria }: { util: boolean; motivo?: FeedbackMotivo; categoria?: CatId }) {
+  return fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ util, motivo, categoria }) }).catch(() => {})
 }
 
 /** Los canales de ayuda vienen siempre de la configuración del backend (nunca del modelo). */
-export async function loadChannels() {
-  const r = await fetch('/api/canales')
-  if (!r.ok) return
+export async function loadChannels(signal: AbortSignal): Promise<Channel[]> {
+  const r = await fetch('/api/canales', { signal })
+  if (!r.ok) return []
   const rows = (await r.json()) as { id: string; nombre: string; telefono: string; para: string; horario: string; tipo: string; validado: boolean }[]
-  const channels: Channel[] = rows
-    .filter((c) => c.telefono)
+  if (!Array.isArray(rows)) return []
+  return rows
+    .filter((c) => c && typeof c.id === 'string' && typeof c.nombre === 'string' &&
+      typeof c.telefono === 'string' && c.telefono && typeof c.para === 'string' && typeof c.horario === 'string')
     .map((c) => ({
       id: c.id,
       name: c.nombre,
@@ -82,9 +87,8 @@ export async function loadChannels() {
       hours: c.horario,
       phone: c.telefono,
       level: (['vital', 'denuncia', 'salud-mental', 'regional'].includes(c.tipo) ? c.tipo : 'denuncia') as Channel['level'],
-      validated: c.validado,
+      validated: c.validado === true,
     }))
-  if (channels.length) NATIONAL_CHANNELS.splice(0, NATIONAL_CHANNELS.length, ...channels)
 }
 
 /* ---------- Fuentes reales → registro que usan los chips de cita y la hoja de cita ---------- */
