@@ -133,12 +133,15 @@ class TestCaidaProveedor(unittest.TestCase):
         import chat
         import llm
         caida = RuntimeError("503 UNAVAILABLE")
-        with mock.patch.object(llm, "generar", side_effect=caida), \
-             mock.patch.object(llm, "embed", side_effect=caida), \
+        indice = ([{"activo": True, "categoria_id": "CAT-01", "pais": "Chile"}], None, None)
+        with mock.patch.object(chat.retrieve, "_cargar", return_value=indice), \
+             mock.patch.object(llm, "generar", side_effect=caida), \
+             mock.patch.object(llm, "embed", side_effect=caida) as embed, \
              mock.patch.object(chat, "registrar_brecha"):
             r = chat.responder_texto([{"rol": "usuario", "texto": "¿Qué es el Servicio de Protección Especializada?"}])
             rojo = chat.responder_texto([{"rol": "usuario", "texto": "La guagua no reacciona y está respirando raro"}])
         self.assertEqual((r["estado"], r["etapa_error"], r["clasificador"]), ("error", "recuperacion", "reglas"))
+        embed.assert_called_once()
         self.assertEqual(r["error_semaforo"], "RuntimeError")
         self.assertEqual((rojo["nivel"], rojo["estado"], rojo["clasificador"]), ("rojo", "rojo", "reglas"))
         res = ev.evaluar_caso(caso("V15"), r, [], {"CAT-01"}, "gemini")
