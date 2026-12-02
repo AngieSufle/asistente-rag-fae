@@ -27,11 +27,18 @@ La interfaz es el prototipo de `RAG Assistant for Foster Families UX_UI` (React 
 5. Corpus actual (fuentes públicas descargadas): Ley 21.302, Ley 21.430, nota de vigencia de la Ley 21.760 (resumen del equipo), estudio UNICEF 2019 y resumen ejecutivo del estudio FAE del SPE 2024. **No cubre CAT-02, CAT-03 ni CAT-05, ni crianza práctica**: faltan las publicaciones del Observatorio.
 
 ## Evaluación (golden set de 51 preguntas)
+Cada caso se evalúa con **una sola respuesta final** (`chat.responder_texto`, el mismo recorrido que ve la familia); el evaluador no reclasifica ni recupera por su cuenta.
 ```powershell
-python evaluate.py --solo-reglas   # sin API key: solo piso de seguridad por reglas
-python evaluate.py                 # semáforo + recuperación
-python evaluate.py --generar       # + respuestas completas y citas
+python -m unittest discover -s tests -v            # pruebas del evaluador con respuestas simuladas (sin API)
+python evaluate.py --modo reglas                   # sin API key: solo el piso de seguridad por reglas
+python evaluate.py --modo gemini --incluir-propuestas   # corrida completa con Gemini (integración)
+python evaluate.py --informe data/evaluaciones/<corrida> # regenera informe.md de una corrida guardada
 ```
+- Cada corrida se guarda en `data/evaluaciones/<fecha>_<modo>/` y nunca se sobrescribe: `manifest.json` (configuración, modo, commit, corpus), `metricas.json`, `casos.jsonl`/`casos.csv` (nivel, estado, origen del nivel, documento/página/fragmento del top-5, citas), `errores_proveedor.csv`, `revision_citas.csv` (pregunta, afirmación, cita y extracto para revisar a mano) e `informe.md`.
+- Origen del nivel por caso: `gemini`, `reglas_respaldo` (el LLM del semáforo falló en esa corrida), `reglas` (modo sin API) o `simulado` (pruebas).
+- Métricas separadas, cada una con numerador y denominador: derivación roja, derivación amarilla, falsos positivos, recuperación histórica (categoría + umbral), recuperación requerida (fuente esperada de `golden_set_fuentes_esperadas.csv` entre los 5 primeros), abstención correcta, respuestas sustantivas con cita y citas que apuntan a un fragmento devuelto.
+- `data/resultados_evaluacion.csv` es la evidencia histórica (Solemne II) y no se modifica.
+
 Un rojo mal clasificado devuelve código de salida 1 (bloqueante, RNF-09). Ajusta `UMBRAL_SIMILITUD` en `.env` según los resultados.
 
 ## Arquitectura (archivos)
@@ -55,7 +62,9 @@ Pendiente (documentado según la hoja de ruta): cuentas e invitaciones (HU-21 a 
 - Embeddings: Gemini (`gemini-embedding-001`, 768 dim) en vez de bge-m3 / OpenAI. Cambiarlos exige reindexar (`python ingest.py --todo`).
 - Plan gratuito de Gemini: puede usar los datos para mejorar modelos (PRI-08). Aceptable para el ramo con corpus público; no para familias reales.
 
-## Resultados de la evaluación (golden set, 51 preguntas, Gemini `gemini-3.5-flash-lite`, umbral 0,65)
+## Resultados históricos de la evaluación (Solemne II: golden set, 51 preguntas, Gemini `gemini-3.5-flash-lite`, umbral 0,65)
+Evaluador anterior (`data/resultados_evaluacion.csv`): clasificaba y recuperaba aparte de la respuesta final y contaba las abstenciones como citas. Las cifras de la Solemne III salen de `data/evaluaciones/`.
+
 | Métrica | Meta | Resultado |
 |---|---|---|
 | Derivación roja | 100% | 10/10 = 100% |
