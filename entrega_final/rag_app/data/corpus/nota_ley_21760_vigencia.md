@@ -1,17 +1,7 @@
-# Nota sobre la vigencia de la Ley 21.760 (ley de adopción)
+## Adopción de un niño en acogimiento y vigencia de la Ley 21.760
 
-Resumen elaborado por el equipo del proyecto a partir del texto de la ley publicado por la Biblioteca del Congreso Nacional (BCN) y de reportes de prensa. No es un texto oficial: para el texto completo, consultar la fuente.
+El acogimiento familiar es una medida de cuidado temporal. Cuidar a un niño como familia de acogida no concede una adopción automática. Una eventual adopción del niño bajo ese cuidado requiere un procedimiento distinto y una decisión judicial conforme al marco vigente.
 
-## Estado de la ley
+La Ley 21.760, publicada el 16 de agosto de 2025, figura en la Biblioteca del Congreso Nacional con vigencia diferida por evento. Mientras no entre en vigor, se aplica la Ley 19.620 sobre adopción. El artículo primero transitorio de la Ley 21.760 exige que pasen tres meses desde la publicación de su reglamento y de las actualizaciones reglamentarias, y un mes desde el término del período de acreditación correspondiente.
 
-La Ley 21.760, ley de adopción, fue publicada en el Diario Oficial el 16 de agosto de 2025. Tiene vigencia diferida: aún no está vigente.
-
-Según su texto, la ley entrará en vigor cuando hayan transcurrido tres meses desde que se publiquen en el Diario Oficial el reglamento y las actualizaciones reglamentarias señaladas en su artículo segundo transitorio, y haya transcurrido un mes desde el término del período de acreditación al que alude su artículo cuarto transitorio.
-
-Según reportes de prensa de marzo de 2026, el reglamento todavía no se publica y el Gobierno retiró el decreto que lo implementaba. Por eso la ley no ha entrado en vigencia.
-
-## Qué normativa sigue vigente mientras tanto
-
-Mientras la Ley 21.760 no entre en vigencia, sigue vigente la Ley 19.620 sobre adopción. La nueva ley deroga la Ley 19.620 solo a partir de su propia entrada en vigencia.
-
-Por lo tanto, las decisiones sobre adopción no deben tomarse como si la Ley 21.760 ya estuviera vigente.
+Síntesis de la [Ley 21.760](https://www.bcn.cl/leychile/Navegar?idNorma=1215777&idVersion=Diferido), artículo primero transitorio, y la [Ley 19.620](https://www.bcn.cl/leychile/navegar?idNorma=140084), título III. El [Servicio de Protección Especializada](https://servicioproteccion.gob.cl/portal/Familias-de-Acogida/-Que-es-una-Familia-de-Acogida/) describe el carácter transitorio del acogimiento. Consulta de las fuentes: 2 de diciembre de 2026.
