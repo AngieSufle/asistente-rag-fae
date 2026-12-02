@@ -1,0 +1,10 @@
+[
+  {"id": "samu", "nombre": "SAMU", "telefono": "131", "para": "Emergencia de salud o riesgo vital", "horario": "24 horas", "nivel": "rojo", "tipo": "vital", "validado": true, "orden": 1},
+  {"id": "carabineros", "nombre": "Carabineros", "telefono": "133", "para": "Peligro, violencia en curso o persona desaparecida", "horario": "24 horas", "nivel": "rojo", "tipo": "vital", "validado": true, "orden": 2},
+  {"id": "pdi", "nombre": "PDI", "telefono": "134", "para": "Denuncia de delitos contra niños, niñas y adolescentes", "horario": "24 horas", "nivel": "rojo", "tipo": "denuncia", "validado": false, "orden": 3},
+  {"id": "fono-ninos", "nombre": "Fono Niños (Carabineros)", "telefono": "147", "para": "Orientación y denuncia por maltrato o abuso hacia niños, niñas y adolescentes", "horario": "24 horas", "nivel": "rojo", "tipo": "denuncia", "validado": false, "orden": 4},
+  {"id": "prevencion", "nombre": "Línea de prevención del suicidio", "telefono": "*4141", "para": "Apoyo en salud mental y prevención del suicidio", "horario": "24 horas", "nivel": "rojo", "tipo": "salud-mental", "validado": false, "orden": 5},
+  {"id": "fono-familia", "nombre": "Fono Familia (Carabineros)", "telefono": "149", "para": "Orientación en situaciones de violencia intrafamiliar", "horario": "24 horas", "nivel": "rojo", "tipo": "denuncia", "validado": false, "orden": 6},
+  {"id": "dupla", "nombre": "Tu dupla psicosocial", "telefono": "", "para": "Contacta a tu dupla en su horario de atención. En modo familia se muestra su contacto.", "horario": "Lunes a viernes", "nivel": "amarillo", "tipo": "dupla", "validado": false, "orden": 7},
+  {"_nota": "131 y 133 vienen confirmados en la documentación (HU-54). El resto es PROPUESTA del equipo: el Observatorio debe validar la lista, el orden y los horarios antes de publicar (supuesto S-06, pregunta 2 a la contraparte)."}
+]

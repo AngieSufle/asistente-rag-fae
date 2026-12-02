@@ -1,0 +1,12 @@
+{
+  "description": "Ofrece orientación confiable y ayuda inmediata a familias de acogida en Chile, con respuestas basadas en fuentes validadas y conexión con apoyo profesional.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  },
+  "title": "Asistente FAE — Familias de Acogida",
+  "language": "es"
+}

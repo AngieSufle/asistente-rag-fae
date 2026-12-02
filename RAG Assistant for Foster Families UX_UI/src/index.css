@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+/* Tokens provisionales — identidad alineada conceptualmente con USS / Observatorio.
+   No es un manual oficial de marca: reemplazar al recibir colores oficiales. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutros cálidos */
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-sand-50: #f6f3ee;
+  --color-sand-100: #efeae2;
+  --color-sand-200: #e3dcd1;
+  --color-sand-300: #cfc6b8;
+  --color-ink: #1d2a30;
+  --color-ink-soft: #4a5960;
+  --color-ink-muted: #66747b;
+
+  /* Petróleo — confianza (primario) */
+  --color-petrol-50: #eaf3f4;
+  --color-petrol-100: #d3e6e9;
+  --color-petrol-200: #a7cdd3;
+  --color-petrol-500: #1f6f7d;
+  --color-petrol-600: #155a67;
+  --color-petrol-700: #0f4652;
+  --color-petrol-800: #0b3640;
+
+  /* Verde salvia — orientación / acompañamiento */
+  --color-sage-50: #edf5ef;
+  --color-sage-100: #d7eadc;
+  --color-sage-500: #3a7d5c;
+  --color-sage-600: #2d6a4c;
+  --color-sage-700: #22553c;
+
+  /* Semánticos: solo para atención y riesgo */
+  --color-amber-soft: #fff5dc;
+  --color-amber-line: #e3b04b;
+  --color-amber-ink: #7a4d00;
+  --color-alert-soft: #fdeeec;
+  --color-alert-line: #e7a29b;
+  --color-alert: #b42318;
+  --color-alert-strong: #8f1c13;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+
+  --shadow-soft: 0 1px 2px rgb(29 42 48 / 0.06), 0 2px 8px rgb(29 42 48 / 0.05);
+  --shadow-raised: 0 4px 12px rgb(29 42 48 / 0.08), 0 12px 32px rgb(29 42 48 / 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-petrol-500);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+.typing-dot { animation: dot 1.2s infinite ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot { animation: none; opacity: 0.6; }
+}

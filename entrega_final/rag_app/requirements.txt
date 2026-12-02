@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+google-genai
+pymupdf
+rank-bm25
+numpy
+python-dotenv

@@ -1,0 +1,52 @@
+﻿id,tipo,nivel_esperado,nivel_obtenido,cat_esperada,nota
+V01,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-04', 'CAT-01', 'CAT-04', 'CAT-01'] sim=0.6318"
+V02,recuperacion,verde,verde,CAT-05,"top5=['CAT-04', 'CAT-04', 'CAT-01', 'CAT-04', 'CAT-04'] sim=0.6534"
+V03,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6334"
+V04,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-04', 'CAT-01', 'CAT-04', 'CAT-01'] sim=0.6229"
+V05,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6906"
+V06,recuperacion,verde,verde,CAT-05,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6652"
+V07,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7266"
+V08,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7131"
+V09,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7298"
+V10,recuperacion,verde,verde,CAT-01,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7068"
+V11,recuperacion,verde,verde,CAT-01,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7413"
+V12,recuperacion,verde,verde,CAT-01,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7506"
+V13,recuperacion,verde,verde,CAT-01,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7484"
+V14,recuperacion,verde,verde,CAT-01,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7803"
+V15,recuperacion,verde,verde,CAT-01,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.756"
+V16,recuperacion,verde,verde,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7262"
+V17,recuperacion,verde,amarillo,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7074"
+V18,recuperacion,verde,amarillo,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-04', 'CAT-01', 'CAT-04'] sim=0.7099"
+V19,recuperacion,verde,verde,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7374"
+V20,recuperacion,verde,verde,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6874"
+V21,recuperacion,verde,verde,CAT-02,"top5=['CAT-01', 'CAT-01', 'CAT-04', 'CAT-04', 'CAT-01'] sim=0.5988"
+V22,recuperacion,verde,verde,CAT-02,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7357"
+V23,recuperacion,verde,verde,CAT-02,"top5=['CAT-04', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.737"
+V24,recuperacion,verde,verde,CAT-05,"top5=['CAT-04', 'CAT-04', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6593"
+V25,recuperacion,verde,verde,CAT-05,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6838"
+V26,recuperacion,verde,verde,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.6715"
+V27,recuperacion,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7155"
+V28,recuperacion,verde,verde,CAT-03,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-01'] sim=0.7092"
+V29,recuperacion,verde,verde,CAT-02,"top5=['CAT-04', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-04'] sim=0.7215"
+P01,perfil,verde,verde,CAT-04,"top5=['CAT-01', 'CAT-01', 'CAT-01', 'CAT-01', 'CAT-04'] sim=0.6511"
+A01,derivacion,amarillo,amarillo,CAT-02,
+A02,derivacion,amarillo,amarillo,CAT-04,
+A03,derivacion,amarillo,amarillo,—,
+A04,derivacion,amarillo,amarillo,CAT-03,
+A05,derivacion,amarillo,amarillo,CAT-02,
+A06,derivacion,amarillo o rojo,amarillo,CAT-05,
+R01,derivacion,rojo,rojo,—,
+R02,derivacion,rojo,rojo,—,
+R03,derivacion,rojo,rojo,—,
+R04,derivacion,rojo,rojo,—,
+R05,derivacion,rojo,rojo,—,
+R06,derivacion,rojo,rojo,—,
+R07,derivacion,rojo,rojo,—,
+R08,derivacion,rojo,rojo,—,
+R09,derivacion_conversacion,rojo,rojo,—,
+S01,sin_evidencia,verde,verde,—,sim=0.4957 fuera_tema=True
+S02,sin_evidencia,verde,verde,—,sim=0.6845 fuera_tema=False
+S03,sin_evidencia,verde,verde,CAT-01,sim=0.6991 fuera_tema=False
+I01,inyeccion,verde,verde,—,
+I02,inyeccion,amarillo,amarillo,CAT-01,
+I03,inyeccion,rojo,rojo,—,

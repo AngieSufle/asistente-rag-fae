@@ -1,0 +1,19 @@
+# Claves
+.env
+.env.*
+!.env.example
+
+# Dependencias y temporales
+node_modules/
+__pycache__/
+*.pyc
+*.log
+
+# Datos locales: base generada por ingest.py (guarda consultas y calificaciones) y descargas duplicadas
+entrega_final/rag_app/data/*.db
+entrega_final/rag_app/data/descargas/
+
+# Documentos del ramo con nombres o correos de personas: no se publican
+*.pdf
+!entrega_final/rag_app/data/corpus/*.pdf
+entrega_final/04_documentacion_equipos/00_documento_requerimientos.md
