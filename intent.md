@@ -52,6 +52,10 @@ Que una familia de acogida, o alguien que piensa serlo, pueda preguntar con sus 
 | Respuestas con cita o declaración de falta de evidencia | 100% |
 | La búsqueda encuentra material de la categoría esperada | 80% o más |
 
+## Evidencia de la entrega
+
+La corrida anterior logró 14/15 en recuperación por categoría con corpus. V15 es el único caso con fuente esperada confirmada. La corrida integrada quedó parcial tras 9/59 casos por HTTP 429 y obtuvo 7/7 en recuperación por categoría dentro del subconjunto alcanzado. Las 29/29 pruebas sin Gemini verifican el funcionamiento técnico. Consulta [los resultados de la versión candidata](spec.md#8-criterios-de-aceptación-y-resultados).
+
 ## Supuestos abiertos
 - Los canales de derivación deben ser validados por el Observatorio.
 - Se contará con las publicaciones del Observatorio. **Hoy no se tienen**; se usan fuentes públicas en su lugar.

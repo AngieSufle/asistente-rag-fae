@@ -24,7 +24,7 @@ La interfaz es el prototipo de `RAG Assistant for Foster Families UX_UI` (React 
 2. Agrega una fila por documento en `data/metadata.csv` (columnas obligatorias: doc_id, archivo, titulo, anio, pais, tipo_fuente, categoria_id, prioridad, vigencia, licencia).
 3. `python ingest.py` (solo procesa lo nuevo o modificado, por hash SHA-256; `--todo` reindexa; `--retirar DOC_ID`).
 4. Los PDF escaneados (ej. Blanco-Castro 2026) avisan "sin texto": pásalos por OCR antes (Tesseract, español).
-5. Corpus actual (fuentes públicas descargadas): Ley 21.302, Ley 21.430, nota de vigencia de la Ley 21.760 (resumen del equipo), estudio UNICEF 2019 y resumen ejecutivo del estudio FAE del SPE 2024. **No cubre CAT-02, CAT-03 ni CAT-05, ni crianza práctica**: faltan las publicaciones del Observatorio.
+5. El índice completo verificado tiene 16 documentos y 332 fragmentos de CAT-01 y CAT-04. Incluye 11 fichas nuevas de crianza práctica y orientación institucional. Las categorías CAT-02, CAT-03 y CAT-05 y las publicaciones del Observatorio quedan pendientes.
 
 ## Evaluación (golden set de 51 preguntas)
 Cada caso se evalúa con **una sola respuesta final** (`chat.responder_texto`, el mismo recorrido que ve la familia); el evaluador no reclasifica ni recupera por su cuenta.
@@ -53,7 +53,7 @@ Un rojo mal clasificado devuelve código de salida 1 (bloqueante, RNF-09). Ajust
 | `app.py` | API (streaming SSE, límite de consultas) y servidor de la interfaz compilada (`web/`). |
 
 ## Qué está implementado y qué queda pendiente
-Implementado: Capa 0 (con SQLite en vez de pgvector) y Capa 1 salvo HTTPS (RNF-10); de la 2: tarjetas de pasos, citas, vigencia, temas sugeridos, calificación, Escuchar/Dictar; de la 3: Puente a la dupla sin cuenta (HU-12, HU-15); HU-20 (nada se guarda); perfil de etapa solo por API (`perfil` en `/api/chat`).
+El núcleo funciona con SQLite. La interfaz incluye tarjetas de pasos, citas, vigencia, temas sugeridos, calificación, escucha, dictado y Puente a la dupla sin cuenta. Las nuevas brechas y calificaciones guardan campos predefinidos y el voto cuando corresponde. La verificación de HTTPS en el servicio público queda pendiente.
 
 Pendiente (documentado según la hoja de ruta): cuentas e invitaciones (HU-21 a 26, 42 a 45), línea de tiempo (HU-29/30), backoffice (HU-36 a 41, 46 a 48), panel de brechas (los datos ya se guardan en la tabla `brechas`), canales por zona y urgencias cercanas (HU-10 zona, HU-54), reranker, OCR automático, TLS/2FA.
 

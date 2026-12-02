@@ -15,9 +15,12 @@ from app import FeedbackIn, api_feedback
 
 class TestPrivacidad(unittest.TestCase):
     def setUp(self):
-        temp = self.enterContext(tempfile.TemporaryDirectory())
-        self.ruta = Path(temp) / "pruebas.db"
-        self.enterContext(patch.object(config, "DB_PATH", self.ruta))
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.ruta = Path(temp.name) / "pruebas.db"
+        override = patch.object(config, "DB_PATH", self.ruta)
+        override.start()
+        self.addCleanup(override.stop)
 
     def filas(self, sql):
         with closing(sqlite3.connect(self.ruta)) as con:

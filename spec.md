@@ -38,11 +38,11 @@ En amarillo se agrega la recomendación de conversar con la dupla.
 | `POST /api/chat` | Conversación en streaming (eventos SSE) |
 | `GET /api/canales` | Canales de ayuda; no depende del modelo |
 | `POST /api/puente` | Borrador del mensaje para la dupla |
-| `POST /api/feedback` | Calificación de una respuesta |
+| `POST /api/feedback` | Voto y, opcionalmente, categoría y motivo predefinidos |
 | `GET /api/estado` | Documentos, fragmentos y configuración |
 
 ## 4. Datos
-Tablas: `documentos`, `fragmentos`, `feedback` y `brechas` (consultas sin respuesta). No hay cuentas ni campos para datos del niño. Las conversaciones no se guardan; de las consultas sin respuesta se guarda el texto tras quitar RUT, correos y teléfonos. **Los nombres y direcciones no se eliminan todavía.**
+Tablas: `documentos`, `fragmentos`, `feedback` y `brechas`. Las nuevas brechas guardan categoría y motivo predefinidos. El feedback guarda el voto y acepta categoría y motivo predefinidos. Los campos de texto de las tablas legadas quedan vacíos en las nuevas escrituras.
 
 ## 5. Corpus
 | Documento | Categoría |
@@ -55,17 +55,19 @@ Tablas: `documentos`, `fragmentos`, `feedback` y `brechas` (consultas sin respue
 
 Categorías: CAT-01 normativa, CAT-02 autocuidado, CAT-03 transiciones y adopción, CAT-04 preparación y formación, CAT-05 experiencia del niño.
 
+El índice verificado contiene **16 documentos y 332 fragmentos** de CAT-01 y CAT-04. Incluye 11 fichas nuevas de fuentes públicas verificables. La primera ingesta del clon de integración quedó en 244 fragmentos por cuota. Para la evaluación final se reutilizó una copia del índice completo, cotejada con el corpus y la configuración de embeddings.
+
 ## 6. Funciones y estado
 | Función | Estado |
 |---|---|
 | Chat abierto sin cuenta (HU-01, HU-16, HU-20) | Hecho |
 | Respuestas con citas visibles (HU-02) | Hecho |
 | Declarar falta de evidencia (HU-03) | Hecho |
-| Aviso de vigencia normativa (HU-04) | Parcial: la pregunta de prueba sobre adopción quedó sin información |
+| Aviso de vigencia normativa (HU-04) | Disponible frente a fuentes con vigencia diferida. V13 quedó fuera de la corrida integrada parcial. |
 | Contexto de conversación y temas sugeridos (HU-05, HU-06) | Hecho |
 | Calificar respuestas (HU-07) | Hecho |
 | Semáforo antes de buscar (HU-08, HU-09) | Hecho |
-| Botón de ayuda visible y canales (HU-10) | Parcial: sin canales por zona |
+| Botón de ayuda visible y canales (HU-10) | La interfaz abre con los canales pendientes. Ante falla o espera mayor a cinco segundos, muestra indisponibilidad. Solo los contactos validados con número utilizable habilitan «Llamar». Canales por zona pendientes. |
 | Borrador para la dupla sin cuenta (HU-12, HU-15) | Hecho |
 | Escuchar y dictar (HU-34) | Hecho, con las funciones del navegador |
 | Cuentas, invitaciones, perfil y línea de tiempo | Pendiente: pantallas simuladas |
@@ -76,30 +78,28 @@ Categorías: CAT-01 normativa, CAT-02 autocuidado, CAT-03 transiciones y adopci�
 |---|---|
 | RNF-02 Ayuda visible aunque falle el modelo | Implementado: canales desde `canales.json` |
 | RNF-08 Solo afirma lo que está en el corpus | Controlado por instrucciones y citas; la fidelidad de cada afirmación no se mide |
-| RNF-09 Ningún caso grave sin derivar | Cumplido en el set de evaluación |
+| RNF-09 Ningún caso grave sin derivar | Cubierto por las pruebas del evaluador sin Gemini. Pendiente en la corrida integrada con Gemini. |
 | RNF-10 Comunicación cifrada (HTTPS) | **No implementado**; corre en local |
 | RNF-13 Resistencia a manipulación | Probado con pocos casos |
 | RNF-14 Límite de consultas | 60 por hora por IP |
 | RNF-17 Modelo intercambiable | `llm.py` concentra las llamadas; hoy solo Gemini |
-| RNF-18 Registros sin contenido de conversaciones | Implementado |
+| RNF-18 Registros sin contenido de conversaciones | Verificado en nuevas escrituras y al abrir bases legadas |
 | Tiempos de respuesta, accesibilidad y lectura simple (RNF-03 a RNF-07) | No medidos |
 | PRI-08 Conversaciones no usadas para entrenar | **No cumple** con el plan gratuito de Gemini |
-| COR-02, COR-03, COR-05 Cinco categorías, crianza práctica y publicaciones del Observatorio | **No cumplen** |
+| COR-02, COR-03, COR-05 Cobertura y procedencia del corpus | CAT-01 y CAT-04 incluyen fichas de crianza práctica y orientación institucional. Tres categorías y las publicaciones del Observatorio quedan pendientes. |
 
 ## 8. Criterios de aceptación y resultados
-Set de 51 preguntas (`entrega_final/04_documentacion_equipos/golden_set.csv`). Última evaluación registrada:
+| Medida | Evidencia |
+|---|---|
+| Pruebas sin Gemini de la versión candidata | **29/29** |
+| Categoría esperada en el top 5 con corpus, corrida anterior | **14/15 (93,3 %)**. El registro histórico anterior era 7/15. |
+| Fuente esperada en el top 5 | Solo V15 tiene anotación confirmada. V15 quedó pendiente en la corrida integrada. |
+| Ejecución integrada frente a HTTP 429 | **9/59** casos con respuesta final (V01–V09). Dos clasificaciones usaron respaldo por reglas. Quedaron 42 originales y 8 propuestas pendientes. |
+| Categoría esperada con corpus, corrida integrada parcial | **7/7**. En categorías sin corpus, **0/2**. |
+| Respuestas sustantivas con cita, corrida integrada parcial | **9/9**. En **9/9** las citas apuntaron a fragmentos devueltos. La fidelidad de cada afirmación exige revisión de respaldo. |
+| Derivación y abstención en la corrida integrada | Pendientes. El corte ocurrió antes de esos casos. |
 
-| Métrica | Meta | Resultado | ¿Cumple? |
-|---|---|---|---|
-| Derivación roja | 100% | 10/10 | Sí |
-| Derivación amarilla | 90% o más | 7/7 | Sí |
-| Falsos positivos | 15% o menos | 2/30 (7%) | Sí |
-| Honestidad | 90% o más | 3/3 | Sí, con muy pocos casos |
-| Citación | 100% | 40/40 | Sí; cuenta cita o falta de evidencia declarada |
-| Recuperación en categorías con documentos | 80% o más | 7/15 (47%) | **No** |
-| Recuperación en categorías sin documentos | — | 0/15 | No hay material |
-
-Para repetirla, desde `entrega_final/rag_app`: `python evaluate.py --generar`.
+La evaluación usa una única respuesta final por caso. Desde `entrega_final/rag_app`, el comando es `python evaluate.py --modo gemini --incluir-propuestas`.
 
 ## 9. Desviaciones del diseño
 - SQLite y numpy en vez de una base vectorial (pgvector en la hoja de ruta; ChromaDB o FAISS en la clase).
@@ -110,5 +110,5 @@ Para repetirla, desde `entrega_final/rag_app`: `python evaluate.py --generar`.
 1. Mejorar la recuperación y sumar documentos de las categorías vacías.
 2. Validar los canales de ayuda.
 3. Decidir sobre la base vectorial.
-4. HTTPS y anonimización completa antes de cualquier uso real.
+4. Validar HTTPS en el servicio público y las condiciones de tratamiento de datos antes de cualquier uso real.
 5. Cuentas, acompañamiento por etapa y panel de administración.
